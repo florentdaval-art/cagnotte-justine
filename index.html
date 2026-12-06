@@ -120,7 +120,7 @@
   .ring-bg{fill:none; stroke:var(--chip-ink); stroke-opacity:.2; stroke-width:4;}
   .ring-fg{fill:none; stroke:var(--gold); stroke-width:4; stroke-linecap:round; transition:stroke-dashoffset 1s ease;}
   .ring .ghost{opacity:.5;}
-  .next-text{margin:0; padding:5px 12px; border-radius:14px; background:var(--chip-bg); color:var(--chip-ink); font-size:13px; font-weight:700; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); white-space:nowrap;}
+  .next-text{margin:0; padding:5px 12px; border-radius:14px; background:var(--chip-bg); color:var(--chip-ink); font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); white-space:nowrap;}
 
   /* Verre */
   .glass-fill{fill:var(--glass);}
@@ -684,13 +684,11 @@ function applySky(){
 // ---- Le prochain euro : le contour de la pièce fantôme se remplit jusqu'à minuit ----
 function tickNext(){
   const h = nowHours();
-  const left = Math.max(0, 24 - h);
+  const total = Math.max(0, Math.ceil((24 - h) * 3600 - 1e-6));
   $('ringFg').setAttribute('stroke-dashoffset', (150.8 * (1 - h / 24)).toFixed(1));
-  let hrs = Math.floor(left), min = Math.ceil((left - hrs) * 60);
-  if(min === 60){ hrs += 1; min = 0; }
-  $('nextText').textContent = hrs > 0
-    ? `Prochain euro dans ${hrs} h ${String(min).padStart(2, '0')}`
-    : `Prochain euro dans ${Math.max(min, 1)} min`;
+  const hrs = Math.floor(total / 3600), min = Math.floor((total % 3600) / 60), sec = total % 60;
+  const p2 = (n) => String(n).padStart(2, '0');
+  $('nextText').textContent = 'Prochain euro dans ' + (hrs > 0 ? `${hrs} h ${p2(min)} min ${p2(sec)} s` : min > 0 ? `${min} min ${p2(sec)} s` : `${sec} s`);
 }
 function refreshScene(){ applySky(); tickNext(); }
 
@@ -869,6 +867,7 @@ setInterval(recompute, 60000);
 buildStars();
 refreshScene();
 setInterval(refreshScene, 30000);
+setInterval(tickNext, 1000);
 window.__refreshScene = refreshScene;   // utilisé par l'aperçu de démonstration
 
 $('setupSubmit').addEventListener('click', async () => {
