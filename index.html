@@ -31,11 +31,12 @@
     font-family:'Nunito', sans-serif;
     display:flex;
     justify-content:center;
-    padding: 28px 16px 60px;
+    padding: 20px 16px 60px;
   }
   .app{ width:100%; max-width:420px; }
-  .app-header{ position:relative; padding-top:6px; }
-  .confetti{ position:absolute; inset:-14px -6px auto -6px; height:70px; pointer-events:none; z-index:0; }
+  /* En-tête : une rangée de boutons en haut, puis le titre en dessous (plus de chevauchement) */
+  .app-header{ position:relative; padding-top:42px; }
+  .confetti{ position:absolute; inset:-14px -6px auto -6px; height:90px; pointer-events:none; z-index:0; }
   .confetti span{
     position:absolute; width:9px; height:9px; border-radius:50%;
     background: var(--c); opacity:0.6;
@@ -110,6 +111,10 @@
   .stat .n{ font-size:17px; font-weight:800; color:var(--text); }
   .stat .l{ font-size:11px; color:var(--text-faint); margin-top:2px; font-weight:600; }
   .actions{ margin-top:24px; display:flex; flex-direction:column; gap:10px; }
+  .readonly-note{
+    display:none; margin-top:22px; text-align:center; font-size:12.5px;
+    color:var(--text-dim); font-weight:600; line-height:1.5;
+  }
   button{ font-family:'Nunito', sans-serif; border:none; cursor:pointer; font-size:15px; }
   .btn-reset{
     background: rgba(255,138,135,0.14); color: var(--rose-deep);
@@ -117,6 +122,12 @@
     font-weight:700; letter-spacing:0.01em;
   }
   .btn-reset:active{ transform: scale(0.98); }
+  .btn-withdraw{
+    background: rgba(224,144,14,0.12); color: #A86A00;
+    border:1px solid rgba(224,144,14,0.4); padding:13px; border-radius:14px;
+    font-weight:700; letter-spacing:0.01em;
+  }
+  .btn-withdraw:active{ transform: scale(0.98); }
   .history{ margin-top:18px; }
   .history-toggle{
     width:100%; background:transparent; color:var(--text-dim); padding:10px 0 0;
@@ -128,9 +139,10 @@
   }
   .history-list.open{ display:block; }
   .history-list li{
-    display:flex; justify-content:space-between; font-size:13px; padding:9px 2px;
+    display:flex; justify-content:space-between; gap:12px; font-size:13px; padding:9px 2px;
     border-bottom:1px solid var(--card-line); color:var(--text-dim);
   }
+  .history-list li .delta{ white-space:nowrap; }
   .history-list li .delta.plus{ color:var(--gold); font-weight:700; }
   .history-list li .delta.minus{ color:var(--rose-deep); font-weight:700; }
   .history-list li .delta.payout{ color:var(--mint); font-weight:700; }
@@ -142,16 +154,20 @@
   .btn-payout:active{ transform: scale(0.98); }
   .history-empty{ font-size:13px; color:var(--text-faint); text-align:center; padding:14px 0; }
   .footer-note{ text-align:center; font-size:11.5px; color:var(--text-dim); margin-top:18px; font-weight:600; }
-  .gear{ position:relative; z-index:1; position:absolute; top:0; right:0; background:transparent; color:var(--text-dim); font-size:18px; padding:6px 10px; }
-  .info-btn{ position:relative; z-index:1; position:absolute; top:0; left:0; background:transparent; color:var(--text-dim); font-size:16px; padding:6px 10px; display:flex; align-items:center; gap:5px; }
+  .footer-link{ text-align:center; margin-top:6px; }
+  .link-btn{
+    background:transparent; color:var(--text-dim); font-size:11.5px; font-weight:700;
+    text-decoration:underline; padding:6px 10px; opacity:0.8;
+  }
+  .gear{ z-index:1; position:absolute; top:0; right:0; background:transparent; color:var(--text-dim); font-size:18px; padding:6px 10px; }
+  .info-btn{ z-index:1; position:absolute; top:0; left:0; background:transparent; color:var(--text-dim); font-size:16px; padding:6px 10px; display:flex; align-items:center; gap:5px; }
   .info-btn span{ font-size:11px; letter-spacing:0.02em; font-weight:700; }
-  @media (max-width: 380px){ .info-btn span{ display:none; } }
   .overlay{
     position:fixed; inset:0; background:rgba(61,44,58,0.45); backdrop-filter: blur(3px);
     display:none; align-items:center; justify-content:center; padding:20px; z-index:10;
   }
   .overlay.open{ display:flex; }
-  .modal{ background:var(--card); border:1px solid var(--card-line); border-radius:22px; padding:26px 22px; width:100%; max-width:340px; box-shadow: 0 24px 60px -20px rgba(61,44,58,0.35); }
+  .modal{ background:var(--card); border:1px solid var(--card-line); border-radius:22px; padding:26px 22px; width:100%; max-width:340px; box-shadow: 0 24px 60px -20px rgba(61,44,58,0.35); max-height:92vh; overflow-y:auto; }
   .modal h2{ font-family:'Fredoka', sans-serif; font-weight:600; font-size:21px; margin:0 0 6px; color:var(--accent); }
   .modal p{ font-size:13.5px; color:var(--text-dim); margin:0 0 18px; line-height:1.55; }
   .field{ margin-bottom:16px; }
@@ -171,6 +187,7 @@
   .btn-secondary{ flex:1; background: transparent; border:1px solid var(--card-line); color:var(--text-dim); padding:12px; border-radius:12px; font-weight:700; }
   .error-text{ color:var(--rose-deep); font-size:12.5px; margin-top:-8px; margin-bottom:14px; display:none; font-weight:700; }
   .error-text.show{ display:block; }
+  .preview{ font-size:13px; color:var(--text-dim); margin:-6px 0 16px; min-height:1.2em; font-weight:700; }
   .toast{
     position:fixed; bottom:22px; left:50%; transform: translateX(-50%) translateY(10px);
     background:var(--text); border:1px solid rgba(255,255,255,0.08); color:#FFF6EA;
@@ -194,10 +211,10 @@
       <span style="--c:#FFB4A2; left:48%; top:-2%; animation-delay:.9s;"></span>
       <span style="--c:#4FA6E0; left:64%; top:38%; animation-delay:1.5s;"></span>
     </div>
-    <div class="eyebrow">Chaque jour compte</div>
-    <h1 id="title">La Cagnotte</h1>
     <button class="info-btn" id="infoBtn" title="Comment ça marche ?">ⓘ <span>comment ça marche ?</span></button>
     <button class="gear" id="gearBtn" title="Réglages" style="display:none;">⚙</button>
+    <div class="eyebrow">Chaque jour compte</div>
+    <h1 id="title">La Cagnotte</h1>
   </div>
 
   <div id="mainCard" class="card" style="display:none;">
@@ -218,10 +235,12 @@
       <div class="stat"><div class="n" id="streakNum">0</div><div class="l">jours d'affilée</div></div>
       <div class="stat"><div class="n" id="sinceDate">—</div><div class="l">depuis le</div></div>
     </div>
-    <div class="actions">
+    <div class="actions" id="actions" style="display:none;">
       <button class="btn-payout" id="payoutBtn">Valider le mois — verser à Justine</button>
+      <button class="btn-withdraw" id="withdrawBtn">Retirer une somme</button>
       <button class="btn-reset" id="resetBtn">Remettre la cagnotte à zéro</button>
     </div>
+    <div class="readonly-note" id="readonlyNote">Seuls les parents peuvent valider ou modifier la cagnotte.</div>
     <div class="history">
       <button class="history-toggle" id="historyToggle">Voir l'historique ▾</button>
       <ul class="history-list" id="historyList"></ul>
@@ -231,6 +250,7 @@
   <div id="loadingState" class="loading">Chargement de la cagnotte…</div>
 
   <div class="footer-note">1 € s'ajoute automatiquement chaque jour · synchronisé entre vous deux</div>
+  <div class="footer-link"><button class="link-btn" id="logoutBtn">Changer de compte</button></div>
 </div>
 
 <div class="overlay" id="setupOverlay">
@@ -269,6 +289,21 @@
   </div>
 </div>
 
+<div class="overlay" id="withdrawOverlay">
+  <div class="modal">
+    <h2>Retirer une somme</h2>
+    <p>Choisis le montant à retirer. Le reste de la cagnotte est conservé et les jours d'affilée continuent.</p>
+    <div class="field"><label>Montant à retirer (€)</label><input type="text" inputmode="decimal" id="withdrawAmount" placeholder="ex. 5" autocomplete="off"></div>
+    <div class="field"><label>Motif (facultatif)</label><input type="text" id="withdrawNote" maxlength="40" placeholder="ex. objet cassé" autocomplete="off"></div>
+    <div class="preview" id="withdrawPreview"></div>
+    <div class="error-text" id="withdrawError"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="withdrawCancel">Annuler</button>
+      <button class="btn-primary" id="withdrawConfirm" style="background:linear-gradient(180deg, var(--rose), var(--rose-deep)); color:#2b1512;">Retirer</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="settingsOverlay">
   <div class="modal">
     <h2>Réglages</h2>
@@ -289,7 +324,7 @@
     <p>
       <strong>Le bocal, c'est la cagnotte.</strong> Chaque jour, 1 € s'ajoute tout seul dedans — pas besoin d'y toucher, il se remplit petit à petit au fil du temps.<br><br>
       Le nombre de <strong>« jours d'affilée »</strong> montre depuis combien de temps ça monte sans interruption.<br><br>
-      En cas de bêtise, la cagnotte peut être remise à zéro avec un code secret : le bocal se vide et les jours d'affilée repartent aussi de zéro.<br><br>
+      En cas de bêtise, la cagnotte peut être remise à zéro avec un code secret : le bocal se vide et les jours d'affilée repartent aussi de zéro. Un parent peut aussi retirer seulement une somme précise : dans ce cas, le reste du bocal et les jours d'affilée sont conservés.<br><br>
       Chaque mois, la cagnotte est <strong>validée</strong> : l'argent accumulé est versé, le bocal repart à 0 € — mais si aucune bêtise n'a eu lieu, les jours d'affilée continuent de compter.
     </p>
     <div class="modal-actions"><button class="btn-primary" id="infoClose" style="width:100%;">Compris</button></div>
@@ -313,14 +348,9 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-/* ============================================================
-   🔧 À FAIRE AVANT DE METTRE EN LIGNE :
-   Remplace les valeurs ci-dessous par la config de TON projet
-   Firebase (voir les instructions pas-à-pas fournies à côté).
-   ============================================================ */
 const firebaseConfig = {
   apiKey: "AIzaSyDu-BstlAAx9sC6afgTcJa87Gy4S6SF_RQ",
   authDomain: "cagnotte-justine.firebaseapp.com",
@@ -332,10 +362,21 @@ const firebaseConfig = {
 };
 
 const $ = (id) => document.getElementById(id);
-let data = null;
+
+/*
+  Deux rôles, décidés côté Firebase (pas dans ce fichier) :
+  - parent : son identifiant figure dans « admins » → il peut modifier la cagnotte et lire le code
+  - Justine : lecture seule. Elle voit la cagnotte (crédit du jour calculé à l'écran) sans pouvoir rien écrire.
+*/
+let rawData = null;      // tel que stocké dans Firebase
+let data = null;         // rawData + crédits du jour pas encore enregistrés
+let isParent = false;
+let parentPin = null;    // code lu dans « adminOnly/pin » (jamais visible par Justine)
 let pendingAction = null;
-let app, auth, db, dbRef;
+let app, auth, db, dbRef, pinRef;
+let unsubscribe = null;
 let listenerAttached = false;
+let lastRenderKey = null;
 
 function todayStr(){
   const d = new Date();
@@ -354,6 +395,13 @@ function formatDateShort(iso){
   const d = new Date(iso + 'T00:00:00');
   return d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' });
 }
+function round2(n){ return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+function fmtEuro(n){ return round2(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €'; }
+function parseAmount(str){
+  const s = String(str).trim().replace(',', '.');
+  if(!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
+  return round2(parseFloat(s));
+}
 function showToast(msg){
   const t = $('toast');
   t.textContent = msg;
@@ -363,35 +411,67 @@ function showToast(msg){
 function isConfigured(){
   return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('COLLE_TA_CLE');
 }
+function getPin(){
+  return parentPin || (data && data.pin ? String(data.pin) : null);
+}
 
-function applyDailyCreditLocal(){
+function applyDailyCredit(d){
   const today = todayStr();
-  const diff = daysBetween(data.lastDate, today);
+  const diff = daysBetween(d.lastDate, today);
   if(diff > 0){
-    data.amount += diff;
-    data.streak += diff;
-    data.history.unshift({ date: today, type: 'credit', delta: diff, from: data.lastDate });
-    if(data.history.length > 60) data.history = data.history.slice(0, 60);
-    data.lastDate = today;
+    d.amount += diff;
+    d.streak += diff;
+    d.history.unshift({ date: today, type: 'credit', delta: diff, from: d.lastDate });
+    if(d.history.length > 60) d.history = d.history.slice(0, 60);
+    d.lastDate = today;
     return true;
   }
   return false;
 }
 
 async function saveData(){
+  const payload = JSON.parse(JSON.stringify(data));
+  if(parentPin) delete payload.pin;   // le code vit dans « adminOnly », plus dans la cagnotte
   try{
-    await set(dbRef, data);
+    await set(dbRef, payload);
+    return true;
   }catch(e){
     showToast("Erreur de sauvegarde — vérifie ta connexion.");
+    return false;
   }
 }
 
+// Reprend la cagnotte enregistrée, ajoute les jours écoulés et met l'écran à jour.
+// Seul un parent enregistre le résultat ; pour Justine, le calcul reste à l'écran.
+function recompute(){
+  if(!rawData) return;
+  data = JSON.parse(JSON.stringify(rawData));
+  if(!Array.isArray(data.history)) data.history = [];
+  data.amount = Number(data.amount) || 0;
+  data.streak = Number(data.streak) || 0;
+  const changed = applyDailyCredit(data);
+  render();
+  if(changed && isParent){ saveData(); }
+}
+
+// Positions des pièces : fixes pour un même montant (plus de sauts à chaque mise à jour)
+function pseudo(i, k){
+  const x = Math.sin((i + 1) * 12.9898 + k * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
 function render(){
+  const key = JSON.stringify([isParent, data.name, data.amount, data.streak, data.startDate, data.history.length, data.history[0] || null]);
+  if(key === lastRenderKey){ return; }
+  lastRenderKey = key;
+
   $('loadingState').style.display = 'none';
   $('mainCard').style.display = 'block';
-  $('gearBtn').style.display = 'block';
+  $('gearBtn').style.display = isParent ? 'block' : 'none';
+  $('actions').style.display = isParent ? 'flex' : 'none';
+  $('readonlyNote').style.display = isParent ? 'none' : 'block';
   $('title').textContent = data.name || 'La Cagnotte';
-  $('amountNum').textContent = data.amount + ' €';
+  $('amountNum').textContent = fmtEuro(data.amount);
   $('streakNum').textContent = data.streak;
   $('sinceDate').textContent = formatDateShort(data.startDate);
 
@@ -400,17 +480,17 @@ function render(){
   $('jarEmptyNote').style.display = data.amount === 0 ? 'flex' : 'none';
 
   document.querySelectorAll('.coin').forEach(c => c.remove());
-  const coinCount = Math.min(data.amount, 14);
+  const coinCount = Math.min(Math.floor(data.amount), 14);
   const jar = $('jar');
   for(let i=0; i<coinCount; i++){
     const c = document.createElement('div');
     c.className = 'coin';
-    const left = 14 + Math.random() * 60;
+    const left = 14 + pseudo(i, 1) * 60;
     const bottomBase = Math.max(fillPct - 6, 2);
-    const bottom = Math.min(bottomBase + Math.random()*6, 92);
+    const bottom = Math.min(bottomBase + pseudo(i, 2) * 6, 92);
     c.style.left = left + '%';
     c.style.bottom = bottom + '%';
-    c.style.animationDelay = (Math.random()*3) + 's';
+    c.style.animationDelay = (pseudo(i, 3) * 3) + 's';
     jar.appendChild(c);
   }
 
@@ -426,19 +506,21 @@ function render(){
         dateSpan.textContent = h.delta > 1 ? `${formatDateShort(h.from)} → ${formatDateShort(h.date)}` : formatDateFR(h.date);
       } else if(h.type === 'payout'){
         dateSpan.textContent = formatDateFR(h.date) + ' — versé à Justine';
+      } else if(h.type === 'withdraw'){
+        dateSpan.textContent = formatDateFR(h.date) + ' — retrait' + (h.note ? ' · ' + h.note : '');
       } else {
         dateSpan.textContent = formatDateFR(h.date) + ' — remise à zéro';
       }
       const deltaSpan = document.createElement('span');
       if(h.type === 'credit'){
         deltaSpan.className = 'delta plus';
-        deltaSpan.textContent = `+${h.delta} €`;
+        deltaSpan.textContent = `+${fmtEuro(h.delta)}`;
       } else if(h.type === 'payout'){
         deltaSpan.className = 'delta payout';
-        deltaSpan.textContent = `${h.delta} € versés`;
+        deltaSpan.textContent = `${fmtEuro(h.delta)} versés`;
       } else {
         deltaSpan.className = 'delta minus';
-        deltaSpan.textContent = `−${Math.abs(h.delta)} €`;
+        deltaSpan.textContent = `−${fmtEuro(Math.abs(h.delta))}`;
       }
       li.appendChild(dateSpan);
       li.appendChild(deltaSpan);
@@ -447,24 +529,47 @@ function render(){
   }
 }
 
+// Ancienne version : le code était stocké dans la cagnotte (donc lisible par Justine).
+// Au premier passage d'un parent, on le déplace dans « adminOnly ».
+let migrating = false;
+async function ensurePinMigrated(){
+  if(!isParent || parentPin || migrating) return;
+  if(rawData && rawData.pin){
+    const pin = String(rawData.pin);   // valeur lue avant l'attente : rawData peut changer entre-temps
+    migrating = true;
+    try{
+      await set(pinRef, pin);
+      parentPin = pin;
+      await set(ref(db, 'cagnotte/main/pin'), null);   // retire l'ancien exemplaire, lisible par Justine
+    }catch(e){ /* règles pas encore à jour : on garde l'ancien emplacement */ }
+    migrating = false;
+  }
+}
+
 function attachDataListener(){
   if(listenerAttached) return;
   listenerAttached = true;
-  onValue(dbRef, (snapshot) => {
+  unsubscribe = onValue(dbRef, async (snapshot) => {
     const val = snapshot.val();
     if(val === null){
+      rawData = null;
       data = null;
-      $('loadingState').style.display = 'none';
+      lastRenderKey = null;
       $('mainCard').style.display = 'none';
       $('gearBtn').style.display = 'none';
-      $('setupOverlay').classList.add('open');
+      if(isParent){
+        $('loadingState').style.display = 'none';
+        $('setupOverlay').classList.add('open');
+      } else {
+        $('loadingState').style.display = 'block';
+        $('loadingState').textContent = "La cagnotte n'a pas encore été créée.";
+      }
       return;
     }
-    data = val;
-    if(!Array.isArray(data.history)) data.history = [];
+    rawData = val;
     $('setupOverlay').classList.remove('open');
-    const changed = applyDailyCreditLocal();
-    if(changed){ saveData(); } else { render(); }
+    await ensurePinMigrated();
+    recompute();
   }, () => {
     $('loadingState').style.display = 'block';
     $('mainCard').style.display = 'none';
@@ -477,15 +582,32 @@ function startApp(){
   auth = getAuth(app);
   db = getDatabase(app);
   dbRef = ref(db, 'cagnotte/main');
+  pinRef = ref(db, 'adminOnly/pin');
 
   setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     if(user){
       $('loginOverlay').classList.remove('open');
+      $('loadingState').style.display = 'block';
       $('loadingState').textContent = "Chargement de la cagnotte…";
+      isParent = false;
+      parentPin = null;
+      try{
+        const adm = await get(ref(db, 'admins/' + user.uid));
+        isParent = adm.val() === true;
+      }catch(e){ isParent = false; }
+      if(isParent){
+        try{
+          const p = await get(pinRef);
+          parentPin = p.val() ? String(p.val()) : null;
+        }catch(e){ /* pas encore de code à cet emplacement */ }
+      }
       attachDataListener();
     } else {
+      if(unsubscribe){ unsubscribe(); unsubscribe = null; }
+      listenerAttached = false;
+      rawData = null; data = null; isParent = false; parentPin = null; lastRenderKey = null;
       $('loadingState').style.display = 'none';
       $('mainCard').style.display = 'none';
       $('gearBtn').style.display = 'none';
@@ -501,18 +623,31 @@ $('loginForm').addEventListener('submit', async (e) => {
   $('loginError').classList.remove('show');
   try{
     await signInWithEmailAndPassword(auth, email, pw);
-  }catch(e){
+  }catch(err){
     $('loginError').classList.add('show');
   }
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  if(!confirm('Se déconnecter pour changer de compte ?')) return;
+  try{ await signOut(auth); }catch(e){}
+  location.reload();
 });
 
 if(isConfigured()){
   startApp();
 } else {
-  $('loadingState').textContent = "⚠️ Configuration Firebase manquante — colle ta config dans le fichier avant de le mettre en ligne (voir les instructions).";
+  $('loadingState').textContent = "⚠️ Configuration Firebase manquante.";
 }
 
+// L'appli installée sur l'écran d'accueil reste en mémoire : on recompte le jour dès qu'on y revient
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') recompute();
+});
+setInterval(recompute, 60000);
+
 $('setupSubmit').addEventListener('click', async () => {
+  if(!isParent) return;
   const name = $('setupName').value.trim();
   const p1 = $('setupPin1').value.trim();
   const p2 = $('setupPin2').value.trim();
@@ -520,50 +655,84 @@ $('setupSubmit').addEventListener('click', async () => {
   if(!valid){ $('setupError').classList.add('show'); return; }
   $('setupError').classList.remove('show');
   const today = todayStr();
+  try{
+    await set(pinRef, p1);
+    parentPin = p1;
+  }catch(e){
+    showToast("Impossible d'enregistrer le code — vérifie les règles Firebase.");
+    return;
+  }
   data = {
     name: name || 'La Cagnotte',
-    pin: p1,
     amount: 1,
     streak: 1,
     startDate: today,
     lastDate: today,
     history: [{ date: today, type: 'credit', delta: 1, from: today }]
   };
-  await saveData();
-  showToast('Cagnotte créée — premier euro ajouté 🎉');
+  if(await saveData()){
+    showToast('Cagnotte créée — premier euro ajouté 🎉');
+  }
 });
 
-$('resetBtn').addEventListener('click', () => {
-  pendingAction = 'reset';
+function askPin(action){
+  pendingAction = action;
   $('pinInput').value = '';
   $('pinError').classList.remove('show');
+  $('pinError').textContent = 'Code incorrect.';
   $('pinOverlay').classList.add('open');
+}
+
+$('resetBtn').addEventListener('click', () => {
+  if(data.amount === 0 && data.streak === 0){ showToast('La cagnotte est déjà à zéro.'); return; }
+  askPin('reset');
 });
 $('payoutBtn').addEventListener('click', () => {
-  pendingAction = 'payout';
-  $('pinInput').value = '';
-  $('pinError').classList.remove('show');
-  $('pinOverlay').classList.add('open');
+  if(data.amount === 0){ showToast('La cagnotte est vide : rien à verser.'); return; }
+  askPin('payout');
 });
+$('withdrawBtn').addEventListener('click', () => {
+  if(data.amount === 0){ showToast('La cagnotte est vide : rien à retirer.'); return; }
+  askPin('withdraw');
+});
+$('gearBtn').addEventListener('click', () => { askPin('settings'); });
+
 $('pinCancel').addEventListener('click', () => { $('pinOverlay').classList.remove('open'); pendingAction = null; });
 $('pinConfirm').addEventListener('click', () => {
   const val = $('pinInput').value.trim();
-  if(val !== data.pin){ $('pinError').classList.add('show'); return; }
+  const pin = getPin();
+  if(!pin){
+    $('pinError').textContent = 'Code introuvable — reconnecte-toi avec le compte parent.';
+    $('pinError').classList.add('show');
+    return;
+  }
+  if(val !== pin){
+    $('pinError').textContent = 'Code incorrect.';
+    $('pinError').classList.add('show');
+    return;
+  }
   $('pinOverlay').classList.remove('open');
   if(pendingAction === 'reset'){
     $('confirmTitle').textContent = 'Tout remettre à zéro ?';
-    $('confirmText').textContent = `La cagnotte (${data.amount} €) et les ${data.streak} jours d'affilée repartiront à zéro. Cette action ne peut pas être annulée.`;
+    $('confirmText').textContent = `La cagnotte (${fmtEuro(data.amount)}) et les ${data.streak} jours d'affilée repartiront à zéro. Cette action ne peut pas être annulée.`;
     $('confirmYes').textContent = 'Remettre à zéro';
     $('confirmYes').style.background = 'linear-gradient(180deg, var(--rose), var(--rose-deep))';
     $('confirmYes').style.color = '#2b1512';
     $('confirmOverlay').classList.add('open');
   } else if(pendingAction === 'payout'){
     $('confirmTitle').textContent = 'Valider le mois ?';
-    $('confirmText').textContent = `${data.amount} € seront versés à Justine. Le bocal repart à 0 €, mais la série de ${data.streak} jours d'affilée continue.`;
+    $('confirmText').textContent = `${fmtEuro(data.amount)} seront versés à Justine. Le bocal repart à 0 €, mais la série de ${data.streak} jours d'affilée continue.`;
     $('confirmYes').textContent = 'Valider et verser';
     $('confirmYes').style.background = 'linear-gradient(180deg, var(--gold-light), var(--gold))';
     $('confirmYes').style.color = '#26200f';
     $('confirmOverlay').classList.add('open');
+  } else if(pendingAction === 'withdraw'){
+    $('withdrawAmount').value = '';
+    $('withdrawNote').value = '';
+    $('withdrawPreview').textContent = `Dans la cagnotte : ${fmtEuro(data.amount)}`;
+    $('withdrawError').classList.remove('show');
+    $('withdrawOverlay').classList.add('open');
+    setTimeout(() => $('withdrawAmount').focus(), 50);
   } else if(pendingAction === 'settings'){
     $('settingsName').value = data.name;
     $('settingsOldPin').value = '';
@@ -577,44 +746,90 @@ $('confirmCancel').addEventListener('click', () => { $('confirmOverlay').classLi
 $('confirmYes').addEventListener('click', async () => {
   const today = todayStr();
   if(pendingAction === 'payout'){
+    if(data.amount === 0){ $('confirmOverlay').classList.remove('open'); return; }
     data.history.unshift({ date: today, type: 'payout', delta: data.amount });
     if(data.history.length > 60) data.history = data.history.slice(0, 60);
     data.amount = 0;
     data.startDate = today;
     data.lastDate = today;
-    await saveData();
+    const ok = await saveData();
     $('confirmOverlay').classList.remove('open');
-    showToast('Mois validé — versement enregistré 🎉');
-  } else {
+    if(ok) showToast('Mois validé — versement enregistré 🎉');
+  } else if(pendingAction === 'reset'){
     data.history.unshift({ date: today, type: 'reset', delta: -data.amount });
     if(data.history.length > 60) data.history = data.history.slice(0, 60);
     data.amount = 0;
     data.streak = 0;
     data.startDate = today;
     data.lastDate = today;
-    await saveData();
+    const ok = await saveData();
     $('confirmOverlay').classList.remove('open');
-    showToast('La cagnotte est repartie à zéro.');
+    if(ok) showToast('La cagnotte est repartie à zéro.');
   }
 });
 
-$('gearBtn').addEventListener('click', () => {
-  pendingAction = 'settings';
-  $('pinInput').value = '';
-  $('pinError').classList.remove('show');
-  $('pinOverlay').classList.add('open');
+// Retrait d'une somme précise : la série de jours est conservée
+function updateWithdrawPreview(){
+  const raw = $('withdrawAmount').value;
+  const amt = parseAmount(raw);
+  $('withdrawError').classList.remove('show');
+  if(raw.trim() === ''){
+    $('withdrawPreview').textContent = `Dans la cagnotte : ${fmtEuro(data.amount)}`;
+  } else if(isNaN(amt) || amt <= 0){
+    $('withdrawPreview').textContent = '';
+  } else if(amt > data.amount){
+    $('withdrawPreview').textContent = '';
+  } else {
+    $('withdrawPreview').textContent = `Il restera ${fmtEuro(data.amount - amt)}`;
+  }
+}
+$('withdrawAmount').addEventListener('input', updateWithdrawPreview);
+$('withdrawCancel').addEventListener('click', () => { $('withdrawOverlay').classList.remove('open'); pendingAction = null; });
+$('withdrawConfirm').addEventListener('click', async () => {
+  const amt = parseAmount($('withdrawAmount').value);
+  const err = $('withdrawError');
+  if(isNaN(amt) || amt <= 0){
+    err.textContent = 'Entre un montant supérieur à 0 (par ex. 5 ou 2,50).';
+    err.classList.add('show');
+    return;
+  }
+  if(amt > data.amount){
+    err.textContent = `Le montant dépasse la cagnotte (${fmtEuro(data.amount)}).`;
+    err.classList.add('show');
+    return;
+  }
+  const note = $('withdrawNote').value.trim();
+  const entry = { date: todayStr(), type: 'withdraw', delta: -amt };
+  if(note) entry.note = note;
+  data.history.unshift(entry);
+  if(data.history.length > 60) data.history = data.history.slice(0, 60);
+  data.amount = round2(data.amount - amt);
+  const ok = await saveData();
+  $('withdrawOverlay').classList.remove('open');
+  pendingAction = null;
+  if(ok) showToast(`${fmtEuro(amt)} retiré${amt >= 2 ? 's' : ''} de la cagnotte.`);
 });
+
 $('settingsCancel').addEventListener('click', () => { $('settingsOverlay').classList.remove('open'); });
 $('settingsSave').addEventListener('click', async () => {
   const oldPin = $('settingsOldPin').value.trim();
   const newPin = $('settingsNewPin').value.trim();
-  if(oldPin !== data.pin){ $('settingsError').textContent = 'Code actuel incorrect.'; $('settingsError').classList.add('show'); return; }
+  if(oldPin !== getPin()){ $('settingsError').textContent = 'Code actuel incorrect.'; $('settingsError').classList.add('show'); return; }
   if(newPin && !/^\d{4}$/.test(newPin)){ $('settingsError').textContent = 'Le nouveau code doit faire 4 chiffres.'; $('settingsError').classList.add('show'); return; }
   data.name = $('settingsName').value.trim() || 'La Cagnotte';
-  if(newPin) data.pin = newPin;
-  await saveData();
+  if(newPin){
+    try{
+      await set(pinRef, newPin);
+      parentPin = newPin;
+    }catch(e){
+      $('settingsError').textContent = "Impossible d'enregistrer le nouveau code.";
+      $('settingsError').classList.add('show');
+      return;
+    }
+  }
+  const ok = await saveData();
   $('settingsOverlay').classList.remove('open');
-  showToast('Réglages enregistrés.');
+  if(ok) showToast('Réglages enregistrés.');
 });
 
 $('historyToggle').addEventListener('click', () => {
