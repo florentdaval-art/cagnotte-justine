@@ -428,7 +428,7 @@
 
         <div class="reqbox" id="myRequest" style="display:none;">
           <p id="myReqText"></p>
-          <div class="reqbtns"><button class="btn-no" id="myReqBtn">OK</button></div>
+          <div class="reqbtns"><button class="btn-no" id="myReqBtn">OK</button><button class="btn-yes" id="myReqNotify" style="display:none;">Prévenir</button></div>
         </div>
         <div class="readonly-note" id="readonlyNote">Seuls les parents peuvent modifier la cagnotte.</div>
         <button class="btn-ask" id="askBtn">Demander à retirer une somme</button>
@@ -512,6 +512,17 @@
     <div class="modal-actions">
       <button class="btn-secondary" id="addCancel">Annuler</button>
       <button class="btn-primary" id="addConfirm">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="notifyOverlay">
+  <div class="modal">
+    <h2>Demande envoyée</h2>
+    <p>Il n'y a pas de notification : envoie un petit message à un parent pour qu'il ouvre la cagnotte et te réponde.</p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="notifyLater">Plus tard</button>
+      <button class="btn-primary" id="notifyGo">Prévenir par message</button>
     </div>
   </div>
 </div>
@@ -1094,6 +1105,7 @@ function renderRequest(){
       : r.status === 'refused' ? `Ta demande de ${fmtEuro(r.amount)} n'a pas été acceptée.`
       : `Ta demande de ${fmtEuro(r.amount)} attend la réponse d'un parent.`;
     $('myReqBtn').textContent = r.status === 'pending' ? 'Annuler' : 'OK';
+    $('myReqNotify').style.display = r.status === 'pending' ? 'inline-block' : 'none';
     mine.style.display = 'flex';
   }
 }
@@ -1406,12 +1418,26 @@ $('reqSend').addEventListener('click', async () => {
   try{
     await set(reqRef, payload);
     $('requestOverlay').classList.remove('open');
-    showToast('Demande envoyée aux parents.');
+    $('notifyOverlay').classList.add('open');
   }catch(e){
     err.textContent = "Impossible d'envoyer la demande pour l'instant. Réessaie plus tard.";
     err.classList.add('show');
   }
 });
+// Pas de notification : Justine prévient un parent elle-même par message (SMS, WhatsApp… au choix)
+async function warnParent(){
+  const r = reqData && typeof reqData === 'object' ? reqData : null;
+  if(!r || r.status !== 'pending') return;
+  const text = `Coucou, j'ai fait une demande de retrait de ${fmtEuro(r.amount)}${r.note ? ' (' + r.note + ')' : ''} dans la cagnotte. Tu peux regarder ?`;
+  $('notifyOverlay').classList.remove('open');
+  try{
+    if(navigator.share){ await navigator.share({ text }); return; }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  try{ location.href = 'sms:?&body=' + encodeURIComponent(text); }catch(e){}
+}
+$('notifyGo').addEventListener('click', warnParent);
+$('myReqNotify').addEventListener('click', warnParent);
+$('notifyLater').addEventListener('click', () => { $('notifyOverlay').classList.remove('open'); });
 $('myReqBtn').addEventListener('click', async () => {
   try{ await set(reqRef, null); }catch(e){ showToast("Impossible de supprimer la demande pour l'instant."); }
 });
