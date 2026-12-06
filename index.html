@@ -174,6 +174,7 @@
   }
   .amount .label{display:block; margin-top:6px; font-size:15px; font-weight:700; color:var(--panel-dim);}
   .stats{display:flex; justify-content:center; flex-wrap:wrap; gap:6px 22px; margin:18px 0 0; padding:0; font-size:14.5px; font-weight:600; color:var(--panel-dim);}
+  .stats-extra{margin:5px 0 0; text-align:center; font-size:13.5px; font-weight:700; color:var(--panel-dim);}
   .stats b{color:var(--panel-ink); font-weight:800; font-size:16px;}
 
   .actions{margin-top:26px; display:flex; flex-direction:column; gap:10px;}
@@ -409,9 +410,9 @@
           <span class="label">dans la cagnotte</span>
         </div>
         <p class="stats">
-          <span><b id="streakNum">0</b> <span id="streakLabel">jours d'affilée</span></span>
-          <span>depuis le <b id="sinceDate">—</b></span>
+          <span><b id="streakNum">0</b> <span id="streakLabel">jours</span> à +1 € depuis le <b id="sinceDate">—</b></span>
         </p>
+        <p class="stats-extra" id="statsExtra" style="display:none;"></p>
 
         <div class="reqbox" id="requestBox" style="display:none;">
           <p><b id="reqWho">Justine demande 10 €</b><span id="reqNote"></span></p>
@@ -489,7 +490,7 @@
 <div class="overlay" id="withdrawOverlay">
   <div class="modal">
     <h2>Retirer une somme</h2>
-    <p>Entre la somme exacte à retirer. Le reste de la cagnotte est conservé et les jours d'affilée continuent.</p>
+    <p>Entre la somme exacte à retirer. Le reste de la cagnotte est conservé et le compteur de jours continue.</p>
     <div class="field"><label>Montant à retirer (€)</label><input type="text" inputmode="decimal" id="withdrawAmount" placeholder="ex. 5" autocomplete="off"></div>
     <div class="field"><label>Motif (facultatif)</label><input type="text" id="withdrawNote" maxlength="40" placeholder="ex. cinéma, objet cassé" autocomplete="off"></div>
     <div class="preview" id="withdrawPreview"></div>
@@ -504,7 +505,7 @@
 <div class="overlay" id="addOverlay">
   <div class="modal">
     <h2>Ajouter une somme</h2>
-    <p>Entre la somme exacte à ajouter : un bonus, un cadeau, un coup de pouce. Les jours d'affilée ne changent pas.</p>
+    <p>Entre la somme exacte à ajouter : un bonus, un cadeau, un coup de pouce. Le compteur de jours ne change pas.</p>
     <div class="field"><label>Montant à ajouter (€)</label><input type="text" inputmode="decimal" id="addAmount" placeholder="ex. 10" autocomplete="off"></div>
     <div class="field"><label>Motif (facultatif)</label><input type="text" id="addNote" maxlength="40" placeholder="ex. bon bulletin" autocomplete="off"></div>
     <div class="preview" id="addPreview"></div>
@@ -562,9 +563,9 @@
     <p>
       <strong>Le bocal, c'est la cagnotte.</strong> Chaque jour, à minuit, une pièce de 1 € tombe dedans toute seule. Pas besoin d'y toucher.<br><br>
       Quand le bocal est plein, les pièces de 1 € sont échangées contre des pièces de <strong>5 €</strong>, puis de <strong>20 €</strong>. Le montant écrit en dessous reste toujours exact.<br><br>
-      Les <strong>jours d'affilée</strong> montrent depuis combien de temps ça monte sans interruption. Des petites fêtes marquent chaque tranche de 10 € et chaque semaine de plus.<br><br>
-      Un parent peut <strong>ajouter</strong> une somme (un bonus) ou <strong>retirer</strong> la somme exacte d'une dépense, avec son code. Le reste du bocal et les jours d'affilée sont conservés. Justine peut <strong>demander un retrait</strong> : un parent accepte ou refuse.<br><br>
-      En cas de bêtise, un parent peut <strong>tout remettre à zéro</strong> : le bocal se vide et les jours d'affilée repartent de zéro.
+      Le <strong>compteur de jours</strong> montre depuis combien de temps le bocal se remplit, depuis le dernier départ à zéro. Dessous, vous voyez les sommes ajoutées ou retirées, ce qui explique pourquoi le montant n'est pas toujours égal au nombre de jours. Des petites fêtes marquent chaque tranche de 10 € et chaque semaine de plus.<br><br>
+      Un parent peut <strong>ajouter</strong> une somme (un bonus) ou <strong>retirer</strong> la somme exacte d'une dépense, avec son code. Le reste du bocal et le compteur de jours sont conservés. Justine peut <strong>demander un retrait</strong> : un parent accepte ou refuse.<br><br>
+      En cas de bêtise, un parent peut <strong>tout remettre à zéro</strong> : le bocal se vide et le compteur de jours repart de zéro.
     </p>
     <div class="modal-actions"><button class="btn-primary" id="infoClose">Compris</button></div>
   </div>
@@ -830,8 +831,8 @@ function checkMilestones(){
   }
   if(cur.s > prev.s){
     const wk = Math.floor(cur.s / 7);
-    if(wk > Math.floor(prev.s / 7)) offer(1, wk === 1 ? 'Une semaine d\'affilée !' : `Encore une semaine : ${wk * 7} jours d'affilée !`);
-    SPECIAL_DAYS.forEach(d => { if(prev.s < d && d <= cur.s) offer(d >= 100 ? 3 : 2, `${d} jours d'affilée. Bravo !`); });
+    if(wk > Math.floor(prev.s / 7)) offer(1, wk === 1 ? 'Une semaine de cagnotte !' : `Encore une semaine : ${wk * 7} jours de cagnotte !`);
+    SPECIAL_DAYS.forEach(d => { if(prev.s < d && d <= cur.s) offer(d >= 100 ? 3 : 2, `${d} jours de cagnotte. Bravo !`); });
   }
   if(!best) return;
   setTimeout(() => {
@@ -989,7 +990,17 @@ function render(){
   $('streakNum').textContent = data.streak;
   $('sinceDate').textContent = formatDateShort(data.startDate);
 
-  $('streakLabel').textContent = data.streak > 1 ? "jours d'affilée" : "jour d'affilée";
+  $('streakLabel').textContent = data.streak > 1 ? 'jours' : 'jour';
+  // Ce qui explique l'écart entre le nombre de jours et le montant : ajouts et retraits depuis le dernier départ à zéro
+  let added = 0, taken = 0;
+  for(const h of (Array.isArray(data.history) ? data.history : [])){
+    if(!h || h.type === 'reset' || h.type === 'payout') break;
+    if(h.type === 'add' && h.delta > 0) added += h.delta;
+    else if(h.type === 'withdraw' && h.delta < 0) taken -= h.delta;
+  }
+  const extra = [added > 0 ? `${fmtEuro(added)} ajoutés` : '', taken > 0 ? `${fmtEuro(taken)} retirés` : ''].filter(Boolean).join(' · ');
+  $('statsExtra').textContent = extra;
+  $('statsExtra').style.display = extra ? 'block' : 'none';
   $('jarEmptyNote').style.display = data.amount === 0 ? 'block' : 'none';
   renderJar(data.amount);
 
@@ -1252,7 +1263,7 @@ $('pinConfirm').addEventListener('click', () => {
   $('pinOverlay').classList.remove('open');
   if(pendingAction === 'reset'){
     $('confirmTitle').textContent = 'Tout remettre à zéro ?';
-    $('confirmText').textContent = `La cagnotte (${fmtEuro(data.amount)}) et les ${data.streak} jours d'affilée repartiront à zéro. Cette action ne peut pas être annulée.`;
+    $('confirmText').textContent = `La cagnotte (${fmtEuro(data.amount)}) et les ${data.streak} jours repartiront à zéro. Cette action ne peut pas être annulée.`;
     $('confirmYes').textContent = 'Remettre à zéro';
     $('confirmYes').className = 'btn-primary danger';
     $('confirmOverlay').classList.add('open');
