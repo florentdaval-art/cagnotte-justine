@@ -258,6 +258,48 @@
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
+  .tb-right{display:flex; gap:8px;}
+  .chip.round.off .on-ico{display:none;}
+  .chip.round:not(.off) .off-ico{display:none;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .btn-soft{padding:13px 10px; border-radius:16px; font-weight:800; font-size:14.5px; color:var(--mint-ink); background:var(--panel-soft); border:1.5px solid var(--panel-line); transition:transform .15s;}
+  .btn-soft:active{transform:scale(.97);}
+  .reqbox{margin-top:22px; padding:14px 16px; border-radius:18px; background:var(--panel-soft); border:1.5px solid var(--gold); align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .reqbox p{margin:0; font-size:15px; font-weight:700; line-height:1.35; min-width:0; flex:1 1 150px; overflow-wrap:anywhere;}
+  .reqbox b{display:block; font-family:var(--font-d); font-size:19px; font-weight:800; color:var(--amount);}
+  .reqbox span{font-size:13.5px; font-weight:600; color:var(--panel-dim);}
+  .reqbtns{display:flex; gap:8px;}
+  .btn-no{padding:11px 14px; border-radius:14px; font-weight:800; font-size:14px; color:var(--panel-dim); border:1.5px solid var(--panel-line);}
+  .btn-yes{padding:11px 16px; border-radius:14px; font-family:var(--font-d); font-weight:700; font-size:16px; color:var(--gold-ink); background:linear-gradient(180deg,var(--gold-hi),var(--gold) 60%,#E59E1E); box-shadow:0 8px 16px -8px rgba(229,158,30,.9), inset 0 1px 0 rgba(255,255,255,.55);}
+  .btn-ask{display:none; width:100%; margin-top:14px; padding:13px; border-radius:16px; font-weight:800; font-size:15px; color:var(--panel-ink); background:var(--panel-soft); border:1.5px solid var(--panel-line);}
+  .history-list li.h-add{border-left-color:#25B592;}
+
+  /* Fête : confettis */
+  .confetti{position:fixed; inset:0; z-index:70; pointer-events:none; overflow:hidden;}
+  .confetti i{position:absolute; top:-24px; background:var(--c); border-radius:2px; animation:confetti-fall linear both;}
+  @keyframes confetti-fall{
+    0%{transform:translate3d(0,0,0) rotate(0); opacity:1;}
+    85%{opacity:1;}
+    100%{transform:translate3d(var(--x),105vh,0) rotate(var(--r)); opacity:0;}
+  }
+
+  /* Décor de saison : choisi tout seul d'après la date */
+  .fall{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
+  .fall i{position:absolute; left:var(--x); top:0; width:var(--w); height:var(--w); opacity:var(--o); background:var(--c,#fff); animation:fall var(--t) linear infinite; animation-delay:var(--dl); --rot:0deg; will-change:transform;}
+  @keyframes fall{
+    0%{transform:translate3d(0,-6vh,0) rotate(0deg);}
+    100%{transform:translate3d(var(--dx),106vh,0) rotate(var(--rot));}
+  }
+  @keyframes rise{
+    0%{transform:translate3d(0,106vh,0); opacity:0;}
+    15%{opacity:var(--o);} 85%{opacity:var(--o);}
+    100%{transform:translate3d(var(--dx),38vh,0); opacity:0;}
+  }
+  body[data-season="winter"] .fall i{border-radius:50%; box-shadow:0 0 4px rgba(255,255,255,.75);}
+  body[data-season="autumn"] .fall i{height:calc(var(--w) * .62); border-radius:0 100% 0 100%;}
+  body[data-season="spring"] .fall i{height:calc(var(--w) * .7); border-radius:100% 0 100% 40%;}
+  body[data-season="summer"] .fall i{border-radius:50%; box-shadow:0 0 8px 2px var(--c); animation-name:rise;}
+
   @media (min-width:600px){
     .overlay{align-items:center;}
     .modal{border-radius:28px; padding-bottom:26px;}
@@ -266,6 +308,7 @@
     .drop,.stars i.tw{animation:none;}
     .overlay.open,.modal{animation:none;}
     .lid,.orb,.ring-fg{transition:none;}
+    .fall,.confetti{display:none;}
   }
 </style>
 </head>
@@ -275,14 +318,20 @@
   <div class="stars" id="stars"></div>
   <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
   <div class="orb" id="orb"></div>
+  <div class="fall" id="fall"></div>
 </div>
 
 <div class="app">
   <header class="topbar">
     <button class="chip" id="infoBtn" title="Comment ça marche ?"><span class="q" aria-hidden="true">?</span>Comment ça marche</button>
-    <button class="chip round" id="gearBtn" title="Réglages" aria-label="Réglages" style="display:none;">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
+    <div class="tb-right">
+      <button class="chip round" id="soundBtn" title="Son et vibration" aria-label="Son et vibration" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><g class="on-ico"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></g><g class="off-ico"><path d="m16 9 5 6"/><path d="m21 9-5 6"/></g></svg>
+      </button>
+      <button class="chip round" id="gearBtn" title="Réglages" aria-label="Réglages" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
   </header>
 
   <main id="mainCard" style="display:none;">
@@ -305,6 +354,21 @@
             <linearGradient id="gShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".18" stop-color="#000" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
             <filter id="blur4" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
             <clipPath id="jarClip"><path d="M66 38 L66 76 C66 100 24 96 24 128 L24 250 Q24 288 62 288 L178 288 Q216 288 216 250 L216 128 C216 96 174 100 174 76 L174 38 Z"/></clipPath>
+            <linearGradient id="gCopper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD7C0"/><stop offset=".5" stop-color="#E58F5F"/><stop offset="1" stop-color="#A5522B"/></linearGradient>
+            <!-- une pièce de 5 € : anneau argenté, cœur doré -->
+            <g id="coin5">
+              <circle r="10.6" fill="url(#gSilver)" stroke="#7D8796" stroke-width=".9"/>
+              <circle r="6.7" fill="url(#gGold)" stroke="#B8872A" stroke-width=".7"/>
+              <text y="3.2" text-anchor="middle" font-family="'Baloo 2','Nunito',sans-serif" font-weight="800" font-size="8.6" fill="#7B5410">5</text>
+              <path d="M-8.3 -3.2 A9 9 0 0 1 -2.4 -9" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
+            <!-- une pièce de 20 € : anneau cuivré, cœur argenté -->
+            <g id="coin20">
+              <circle r="10.6" fill="url(#gCopper)" stroke="#8A4524" stroke-width=".9"/>
+              <circle r="6.7" fill="url(#gSilver)" stroke="#B87A52" stroke-width=".7"/>
+              <text y="2.9" text-anchor="middle" font-family="'Baloo 2','Nunito',sans-serif" font-weight="800" font-size="7.2" fill="#7A3F1E">20</text>
+              <path d="M-8.3 -3.2 A9 9 0 0 1 -2.4 -9" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>
+            </g>
             <!-- une pièce de 1 € : anneau doré, cœur argenté -->
             <g id="coin">
               <circle r="10.6" fill="url(#gGold)" stroke="#9A6508" stroke-width=".9"/>
@@ -349,11 +413,25 @@
           <span>depuis le <b id="sinceDate">—</b></span>
         </p>
 
+        <div class="reqbox" id="requestBox" style="display:none;">
+          <p><b id="reqWho">Justine demande 10 €</b><span id="reqNote"></span></p>
+          <div class="reqbtns"><button class="btn-no" id="reqRefuse">Refuser</button><button class="btn-yes" id="reqAccept">Accepter</button></div>
+        </div>
+
         <div class="actions" id="actions" style="display:none;">
           <button class="btn-main" id="withdrawBtn"><span class="t">Retirer une somme</span><span class="s">Une dépense, ou de l'argent donné à Justine</span></button>
-          <button class="btn-reset" id="resetBtn">Remettre à zéro</button>
+          <div class="row2">
+            <button class="btn-soft" id="addBtn">Ajouter une somme</button>
+            <button class="btn-reset" id="resetBtn">Remettre à zéro</button>
+          </div>
         </div>
-        <div class="readonly-note" id="readonlyNote">Seuls les parents peuvent valider ou modifier la cagnotte.</div>
+
+        <div class="reqbox" id="myRequest" style="display:none;">
+          <p id="myReqText"></p>
+          <div class="reqbtns"><button class="btn-no" id="myReqBtn">OK</button></div>
+        </div>
+        <div class="readonly-note" id="readonlyNote">Seuls les parents peuvent modifier la cagnotte.</div>
+        <button class="btn-ask" id="askBtn">Demander à retirer une somme</button>
 
         <div class="history">
           <button class="history-toggle" id="historyToggle">Voir l'historique ▾</button>
@@ -423,6 +501,36 @@
   </div>
 </div>
 
+<div class="overlay" id="addOverlay">
+  <div class="modal">
+    <h2>Ajouter une somme</h2>
+    <p>Entre la somme exacte à ajouter : un bonus, un cadeau, un coup de pouce. Les jours d'affilée ne changent pas.</p>
+    <div class="field"><label>Montant à ajouter (€)</label><input type="text" inputmode="decimal" id="addAmount" placeholder="ex. 10" autocomplete="off"></div>
+    <div class="field"><label>Motif (facultatif)</label><input type="text" id="addNote" maxlength="40" placeholder="ex. bon bulletin" autocomplete="off"></div>
+    <div class="preview" id="addPreview"></div>
+    <div class="error-text" id="addError"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="addCancel">Annuler</button>
+      <button class="btn-primary" id="addConfirm">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="requestOverlay">
+  <div class="modal">
+    <h2>Demander un retrait</h2>
+    <p>Dis combien tu voudrais retirer et pourquoi. Un parent verra ta demande et te répondra.</p>
+    <div class="field"><label>Montant demandé (€)</label><input type="text" inputmode="decimal" id="reqAmount" placeholder="ex. 10" autocomplete="off"></div>
+    <div class="field"><label>Pour quoi ? (facultatif)</label><input type="text" id="reqNoteIn" maxlength="40" placeholder="ex. sortie cinéma" autocomplete="off"></div>
+    <div class="preview" id="reqPreview"></div>
+    <div class="error-text" id="reqError"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="reqCancel">Annuler</button>
+      <button class="btn-primary" id="reqSend">Envoyer la demande</button>
+    </div>
+  </div>
+</div>
+
 <div class="overlay" id="settingsOverlay">
   <div class="modal">
     <h2>Réglages</h2>
@@ -442,9 +550,10 @@
     <h2>Comment ça marche ?</h2>
     <p>
       <strong>Le bocal, c'est la cagnotte.</strong> Chaque jour, à minuit, une pièce de 1 € tombe dedans toute seule. Pas besoin d'y toucher.<br><br>
-      Les <strong>jours d'affilée</strong> montrent depuis combien de temps ça monte sans interruption.<br><br>
-      La cagnotte s'accumule, sans limite. Quand une dépense est faite ou que de l'argent est donné à Justine, un parent <strong>retire la somme exacte</strong> avec son code : le reste du bocal et les jours d'affilée sont conservés.<br><br>
-      En cas de bêtise, un parent peut aussi <strong>tout remettre à zéro</strong> : le bocal se vide et les jours d'affilée repartent de zéro.
+      Quand le bocal est plein, les pièces de 1 € sont échangées contre des pièces de <strong>5 €</strong>, puis de <strong>20 €</strong>. Le montant écrit en dessous reste toujours exact.<br><br>
+      Les <strong>jours d'affilée</strong> montrent depuis combien de temps ça monte sans interruption. Des petites fêtes marquent chaque tranche de 10 € et chaque semaine de plus.<br><br>
+      Un parent peut <strong>ajouter</strong> une somme (un bonus) ou <strong>retirer</strong> la somme exacte d'une dépense, avec son code. Le reste du bocal et les jours d'affilée sont conservés. Justine peut <strong>demander un retrait</strong> : un parent accepte ou refuse.<br><br>
+      En cas de bêtise, un parent peut <strong>tout remettre à zéro</strong> : le bocal se vide et les jours d'affilée repartent de zéro.
     </p>
     <div class="modal-actions"><button class="btn-primary" id="infoClose">Compris</button></div>
   </div>
@@ -464,6 +573,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -493,6 +603,7 @@ let isParent = false;
 let parentPin = null;    // code lu dans « adminOnly/pin » (jamais visible par Justine)
 let pendingAction = null;
 let app, auth, db, dbRef, pinRef;
+let reqRef, reqData = null, reqUnsub = null;   // demande de retrait de Justine
 let unsubscribe = null;
 let listenerAttached = false;
 let lastRenderKey = null;
@@ -521,11 +632,13 @@ function parseAmount(str){
   if(!/^\d+(\.\d{1,2})?$/.test(s)) return NaN;
   return round2(parseFloat(s));
 }
-function showToast(msg){
+let toastTimer = null;
+function showToast(msg, ms){
   const t = $('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(()=> t.classList.remove('show'), 2600);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), ms || 2600);
 }
 function isConfigured(){
   return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('COLLE_TA_CLE');
@@ -617,16 +730,167 @@ function buildSlots(){
 }
 const SLOTS = buildSlots();
 let prevCoins = null;   // nombre de pièces déjà affichées (null = première apparition)
+let prevTier = null;
+
+// ---- Son et vibration : sons fabriqués dans l'appli, rien à télécharger ----
+let audioCtx = null, soundPref = null;
+function soundOn(){
+  if(soundPref !== null) return soundPref;
+  try{ return localStorage.getItem('cagnotte.sound') !== 'off'; }catch(e){ return true; }
+}
+function setSound(on){
+  soundPref = on;
+  try{ localStorage.setItem('cagnotte.sound', on ? 'on' : 'off'); }catch(e){}
+  updateSoundBtn();
+}
+function updateSoundBtn(){
+  const b = $('soundBtn'), on = soundOn();
+  b.classList.toggle('off', !on);
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', on ? 'Son et vibration activés' : 'Son et vibration coupés');
+  b.title = on ? 'Couper le son et la vibration' : 'Activer le son et la vibration';
+}
+function ac(){
+  try{
+    if(!audioCtx){ const C = window.AudioContext || window.webkitAudioContext; if(C) audioCtx = new C(); }
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }catch(e){}
+  return audioCtx;
+}
+function tone(freq, start, dur, type, vol){
+  const a = ac(); if(!a) return;
+  try{
+    const t = a.currentTime + start, o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }catch(e){}
+}
+function sfx(kind){
+  if(!soundOn()) return;
+  if(kind === 'coin'){ tone(1568, 0, .16, 'triangle', .12); tone(2093, .07, .24, 'triangle', .1); }
+  else if(kind === 'small'){ [784, 988, 1319].forEach((f, i) => tone(f, i * .09, .32, 'triangle', .13)); }
+  else if(kind === 'big'){ [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .1, .5, 'triangle', .14)); }
+}
+function buzz(pattern){
+  if(!soundOn()) return;
+  try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+}
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if(soundOn()) ac(); }, { passive: true }));
+
+// ---- Fêtes : confettis ----
+let confettiTimer = null;
+function launchConfetti(count){
+  if(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = $('confetti');
+  const colors = ['#F5B63D', '#FF6F8E', '#3FC9AE', '#8E7CFF', '#FFFFFF', '#5BB6F2'];
+  let html = '';
+  for(let i = 0; i < count; i++){
+    html += `<i style="left:${(Math.random()*100).toFixed(1)}%;width:${(6+Math.random()*6).toFixed(1)}px;height:${(10+Math.random()*9).toFixed(1)}px;--c:${colors[i % colors.length]};--x:${((Math.random()-.5)*180).toFixed(0)}px;--r:${Math.round(Math.random()*900-450)}deg;animation-duration:${(1.9+Math.random()*1.7).toFixed(2)}s;animation-delay:${(Math.random()*.5).toFixed(2)}s"></i>`;
+  }
+  box.innerHTML = html;
+  clearTimeout(confettiTimer);
+  confettiTimer = setTimeout(() => { box.innerHTML = ''; }, 4600);
+}
+
+// Paliers : tous les 10 €, chaque semaine d'affilée, et les grands jours (30, 100, 365 jours…)
+const SPECIAL_DAYS = [30, 50, 100, 150, 200, 300, 365, 500, 1000];
+let lastSeen = null;
+function checkMilestones(){
+  if(!data) return;
+  const cur = { a: round2(data.amount), s: data.streak };
+  let prev = lastSeen;
+  if(!prev){ try{ prev = JSON.parse(localStorage.getItem('cagnotte.seen') || 'null'); }catch(e){ prev = null; } }
+  lastSeen = cur;
+  try{ localStorage.setItem('cagnotte.seen', JSON.stringify(cur)); }catch(e){}
+  if(!prev || typeof prev.a !== 'number' || typeof prev.s !== 'number') return;   // première ouverture sur cet appareil : simple point de départ
+  let best = null;
+  const offer = (rank, msg) => { if(!best || rank > best.rank) best = { rank, msg }; };
+  const fa = Math.floor(cur.a / 10), fp = Math.floor(prev.a / 10);
+  if(fa > fp && fa > 0){
+    for(let k = Math.max(fp + 1, fa - 200); k <= fa; k++){
+      const v = k * 10, rank = v % 100 === 0 ? 3 : v % 50 === 0 ? 2 : 1;
+      offer(rank, rank === 1 ? `Cap des ${v} € franchi !` : rank === 2 ? `${v} € dans le bocal. Bravo !` : `${v} € dans la cagnotte. Quelle belle série !`);
+    }
+  }
+  if(cur.s > prev.s){
+    const wk = Math.floor(cur.s / 7);
+    if(wk > Math.floor(prev.s / 7)) offer(1, wk === 1 ? 'Une semaine d\'affilée !' : `Encore une semaine : ${wk * 7} jours d'affilée !`);
+    SPECIAL_DAYS.forEach(d => { if(prev.s < d && d <= cur.s) offer(d >= 100 ? 3 : 2, `${d} jours d'affilée. Bravo !`); });
+  }
+  if(!best) return;
+  setTimeout(() => {
+    if(document.visibilityState === 'hidden') return;
+    showToast(best.msg, 4200);
+    launchConfetti([30, 80, 140][best.rank - 1]);
+    sfx(best.rank === 1 ? 'small' : 'big');
+    buzz(best.rank === 1 ? [30, 50, 30] : [40, 60, 40, 60, 160]);
+  }, 1300);
+}
+
+// ---- Décor de saison, choisi tout seul d'après la date ----
+function seasonFor(d){
+  const m = d.getMonth() + 1;
+  if(m === 12 || m <= 2) return 'winter';
+  if(m <= 5) return 'spring';
+  if(m <= 8) return 'summer';
+  return 'autumn';
+}
+const seasonParam = (() => { try{ return new URLSearchParams(location.search).get('season'); }catch(e){ return null; } })();
+const SEASON_LOOK = {
+  winter: { n: 26, w: [3, 7],   t: [10, 18], dx: 40,  rot: 0,   c: ['#FFFFFF'] },
+  spring: { n: 18, w: [9, 13],  t: [10, 16], dx: 110, rot: 360, c: ['#FFC2D6', '#FFD9E6', '#FFFFFF', '#F7A8C4'] },
+  summer: { n: 18, w: [3, 5],   t: [12, 22], dx: 60,  rot: 0,   c: ['#FFE9A0', '#FFF3C4', '#FFD866'] },
+  autumn: { n: 16, w: [12, 18], t: [9, 15],  dx: 130, rot: 720, c: ['#E8873A', '#C8571F', '#F2B544', '#A33B1E'] }
+};
+let lastSeason = null;
+function applySeason(){
+  const forced = window.__seasonOverride || (SEASON_LOOK[seasonParam] ? seasonParam : null);
+  const s = forced || seasonFor(new Date());
+  if(s === lastSeason) return;
+  lastSeason = s;
+  document.body.dataset.season = s;
+  const cfg = SEASON_LOOK[s];
+  let html = '';
+  for(let i = 0; i < cfg.n; i++){
+    const t = cfg.t[0] + pseudo(i, 21) * (cfg.t[1] - cfg.t[0]);
+    const w = cfg.w[0] + pseudo(i, 22) * (cfg.w[1] - cfg.w[0]);
+    html += `<i style="--x:${(pseudo(i,23)*100).toFixed(1)}%;--w:${w.toFixed(1)}px;--o:${(0.5 + pseudo(i,24)*0.45).toFixed(2)};--t:${t.toFixed(1)}s;--dl:-${(pseudo(i,25)*t).toFixed(1)}s;--dx:${Math.round((pseudo(i,26) - .5) * 2 * cfg.dx)}px;--rot:${Math.round((pseudo(i,27) - .5) * 2 * cfg.rot)}deg;--c:${cfg.c[i % cfg.c.length]}"></i>`;
+  }
+  $('fall').innerHTML = html;
+}
+
+// ---- Les pièces : 1 € jusqu'au plein, puis 5 €, puis 20 € ----
+const TIERS = [[1], [5, 1], [20, 5, 1]];
+function composeCoins(whole){
+  whole = Math.min(whole, 100000);
+  for(let t = 0; t < TIERS.length; t++){
+    let rest = whole;
+    const counts = TIERS[t].map(v => { const k = Math.floor(rest / v); rest -= k * v; return k; });
+    const total = counts.reduce((a, b) => a + b, 0);
+    if(total <= SLOTS.length || t === TIERS.length - 1){
+      const list = [];
+      counts.forEach((k, idx) => { for(let i = 0; i < k && list.length < SLOTS.length; i++) list.push(TIERS[t][idx]); });
+      return { tier: t, list, full: total >= SLOTS.length };
+    }
+  }
+}
 
 function renderJar(amount){
   const whole = Math.floor(amount + 1e-9);
   const frac = round2(amount - whole);
-  const n = Math.min(whole, SLOTS.length);
-  const first = prevCoins === null;
+  const { tier, list, full } = composeCoins(whole);
+  const n = list.length;
+  const first = prevCoins === null || prevTier !== tier;   // première apparition, ou échange contre de plus grosses pièces
   const from = first ? 0 : prevCoins;
   const parts = [];
-  const put = (s, i, scale, animate, delay) => {
-    const inner = `<use href="#coin" transform="rotate(${s.rot}) scale(${(s.sc * scale).toFixed(2)})"/>`;
+  const put = (s, value, scale, animate, delay) => {
+    const sym = value === 20 ? '#coin20' : value === 5 ? '#coin5' : '#coin';
+    const inner = `<use href="${sym}" transform="rotate(${s.rot}) scale(${(s.sc * scale).toFixed(2)})"/>`;
     const g = animate
       ? `<g class="drop" style="--dy:${-Math.round(s.y + 60)}px;animation-delay:${delay}ms">${inner}</g>`
       : inner;
@@ -635,12 +899,18 @@ function renderJar(amount){
   for(let i = 0; i < n; i++){
     const animate = first || i >= from;
     const delay = first ? Math.min(i * 16, 1500) : Math.min((i - from) * 140, 1200);
-    put(SLOTS[i], i, 1, animate, delay);
+    put(SLOTS[i], list[i], 1, animate, delay);
   }
-  if(frac > 0 && n < SLOTS.length){ put(SLOTS[n], n, 0.55, false, 0); }   // les centimes : une petite pièce
+  if(frac > 0 && n < SLOTS.length){ put(SLOTS[n], 1, 0.55, false, 0); }   // les centimes : une petite pièce
   $('coinLayer').innerHTML = parts.join('');
-  $('lid').classList.toggle('open', whole >= SLOTS.length);
+  $('lid').classList.toggle('open', full);
+  if(!first && n > from && document.visibilityState !== 'hidden'){
+    for(let k = 0; k < Math.min(n - from, 4); k++){
+      setTimeout(() => { sfx('coin'); if(k === 0) buzz(20); }, Math.min(k * 140, 1200) + 560);
+    }
+  }
   prevCoins = n;
+  prevTier = tier;
 }
 
 // ---- Le décor suit l'heure : ciel, soleil ou lune, étoiles ----
@@ -690,12 +960,13 @@ function tickNext(){
   const p2 = (n) => String(n).padStart(2, '0');
   $('nextText').textContent = 'Prochain euro dans ' + (hrs > 0 ? `${hrs} h ${p2(min)} min ${p2(sec)} s` : min > 0 ? `${min} min ${p2(sec)} s` : `${sec} s`);
 }
-function refreshScene(){ applySky(); tickNext(); }
+function refreshScene(){ applySky(); applySeason(); tickNext(); }
 
 function render(){
   const key = JSON.stringify([isParent, data.name, data.amount, data.streak, data.startDate, data.history.length, data.history[0] || null]);
   $('loadingState').style.display = 'none';
   $('mainCard').style.display = 'block';
+  renderRequest();
   if(key === lastRenderKey){ return; }
   lastRenderKey = key;
 
@@ -724,13 +995,15 @@ function render(){
         dateSpan.textContent = h.delta > 1 ? `${formatDateShort(h.from)} → ${formatDateShort(h.date)}` : formatDateFR(h.date);
       } else if(h.type === 'payout'){
         dateSpan.textContent = formatDateFR(h.date) + ' — versé à Justine';
+      } else if(h.type === 'add'){
+        dateSpan.textContent = formatDateFR(h.date) + ' — ajout' + (h.note ? ' · ' + h.note : '');
       } else if(h.type === 'withdraw'){
         dateSpan.textContent = formatDateFR(h.date) + ' — retrait' + (h.note ? ' · ' + h.note : '');
       } else {
         dateSpan.textContent = formatDateFR(h.date) + ' — remise à zéro';
       }
       const deltaSpan = document.createElement('span');
-      if(h.type === 'credit'){
+      if(h.type === 'credit' || h.type === 'add'){
         deltaSpan.className = 'delta plus';
         deltaSpan.textContent = `+${fmtEuro(h.delta)}`;
       } else if(h.type === 'payout'){
@@ -745,6 +1018,7 @@ function render(){
       list.appendChild(li);
     });
   }
+  checkMilestones();
 }
 
 // Ancienne version : le code était stocké dans la cagnotte (donc lisible par Justine).
@@ -774,6 +1048,7 @@ function attachDataListener(){
       data = null;
       lastRenderKey = null;
       prevCoins = null;
+      renderRequest();
       $('mainCard').style.display = 'none';
       $('gearBtn').style.display = 'none';
       if(isParent){
@@ -796,12 +1071,40 @@ function attachDataListener(){
   });
 }
 
+// La demande de retrait de Justine : un seul message à la fois, lisible par les deux comptes
+function attachRequestListener(){
+  if(reqUnsub) return;
+  reqUnsub = onValue(reqRef, (snap) => { reqData = snap.val(); renderRequest(); }, () => { reqData = null; renderRequest(); });
+}
+function renderRequest(){
+  const box = $('requestBox'), mine = $('myRequest'), ask = $('askBtn');
+  box.style.display = 'none'; mine.style.display = 'none'; ask.style.display = 'none';
+  if(!data) return;
+  const r = reqData && typeof reqData === 'object' ? reqData : null;
+  if(isParent){
+    if(r && r.status === 'pending'){
+      $('reqWho').textContent = `Justine demande ${fmtEuro(r.amount)}`;
+      $('reqNote').textContent = r.note ? r.note : 'Sans motif précisé';
+      box.style.display = 'flex';
+    }
+  } else if(!r){
+    ask.style.display = 'block';
+  } else {
+    $('myReqText').textContent = r.status === 'accepted' ? `C'est accepté : ${fmtEuro(r.amount)} retirés de la cagnotte.`
+      : r.status === 'refused' ? `Ta demande de ${fmtEuro(r.amount)} n'a pas été acceptée.`
+      : `Ta demande de ${fmtEuro(r.amount)} attend la réponse d'un parent.`;
+    $('myReqBtn').textContent = r.status === 'pending' ? 'Annuler' : 'OK';
+    mine.style.display = 'flex';
+  }
+}
+
 function startApp(){
   app = initializeApp(firebaseConfig);
   auth = getAuth(app);
   db = getDatabase(app);
   dbRef = ref(db, 'cagnotte/main');
   pinRef = ref(db, 'adminOnly/pin');
+  reqRef = ref(db, 'withdrawRequest');
 
   setPersistence(auth, browserLocalPersistence).catch(() => {});
 
@@ -823,8 +1126,11 @@ function startApp(){
         }catch(e){ /* pas encore de code à cet emplacement */ }
       }
       attachDataListener();
+      attachRequestListener();
     } else {
       if(unsubscribe){ unsubscribe(); unsubscribe = null; }
+      if(reqUnsub){ reqUnsub(); reqUnsub = null; }
+      reqData = null;
       listenerAttached = false;
       rawData = null; data = null; isParent = false; parentPin = null; lastRenderKey = null; prevCoins = null;
       $('loadingState').style.display = 'none';
@@ -945,6 +1251,15 @@ $('pinConfirm').addEventListener('click', () => {
     $('withdrawError').classList.remove('show');
     $('withdrawOverlay').classList.add('open');
     setTimeout(() => $('withdrawAmount').focus(), 50);
+  } else if(pendingAction === 'add'){
+    $('addAmount').value = '';
+    $('addNote').value = '';
+    $('addPreview').textContent = `Dans la cagnotte : ${fmtEuro(data.amount)}`;
+    $('addError').classList.remove('show');
+    $('addOverlay').classList.add('open');
+    setTimeout(() => $('addAmount').focus(), 50);
+  } else if(pendingAction === 'accept'){
+    acceptRequest();
   } else if(pendingAction === 'settings'){
     $('settingsName').value = data.name;
     $('settingsOldPin').value = '';
@@ -1039,6 +1354,103 @@ $('historyToggle').addEventListener('click', () => {
   const open = list.classList.toggle('open');
   $('historyToggle').textContent = open ? "Masquer l'historique ▴" : "Voir l'historique ▾";
 });
+
+// Ajouter une somme (bonus, cadeau…) : les jours d'affilée ne changent pas
+$('addBtn').addEventListener('click', () => { askPin('add'); });
+function updateAddPreview(){
+  const raw = $('addAmount').value, amt = parseAmount(raw);
+  $('addError').classList.remove('show');
+  $('addPreview').textContent = raw.trim() === '' ? `Dans la cagnotte : ${fmtEuro(data.amount)}`
+    : (isNaN(amt) || amt <= 0 || amt > 10000) ? '' : `Il y aura ${fmtEuro(data.amount + amt)}`;
+}
+$('addAmount').addEventListener('input', updateAddPreview);
+$('addCancel').addEventListener('click', () => { $('addOverlay').classList.remove('open'); pendingAction = null; });
+$('addConfirm').addEventListener('click', async () => {
+  const amt = parseAmount($('addAmount').value), err = $('addError');
+  if(isNaN(amt) || amt <= 0){ err.textContent = 'Entre un montant supérieur à 0 (par ex. 5 ou 2,50).'; err.classList.add('show'); return; }
+  if(amt > 10000){ err.textContent = 'Le montant est trop grand (10 000 € au maximum).'; err.classList.add('show'); return; }
+  const note = $('addNote').value.trim();
+  const entry = { date: todayStr(), type: 'add', delta: amt };
+  if(note) entry.note = note;
+  data.history.unshift(entry);
+  if(data.history.length > 60) data.history = data.history.slice(0, 60);
+  data.amount = round2(data.amount + amt);
+  const ok = await saveData();
+  $('addOverlay').classList.remove('open');
+  pendingAction = null;
+  if(ok) showToast(`${fmtEuro(amt)} ajouté${amt >= 2 ? 's' : ''} à la cagnotte.`);
+});
+
+// Demande de retrait : Justine écrit sa demande, un parent accepte (avec son code) ou refuse
+$('askBtn').addEventListener('click', () => {
+  $('reqAmount').value = ''; $('reqNoteIn').value = '';
+  $('reqPreview').textContent = `Dans la cagnotte : ${fmtEuro(data.amount)}`;
+  $('reqError').classList.remove('show');
+  $('requestOverlay').classList.add('open');
+  setTimeout(() => $('reqAmount').focus(), 50);
+});
+$('reqAmount').addEventListener('input', () => {
+  const raw = $('reqAmount').value, amt = parseAmount(raw);
+  $('reqError').classList.remove('show');
+  $('reqPreview').textContent = raw.trim() === '' ? `Dans la cagnotte : ${fmtEuro(data.amount)}`
+    : (isNaN(amt) || amt <= 0 || amt > data.amount) ? '' : `Il resterait ${fmtEuro(data.amount - amt)} si c'est accepté`;
+});
+$('reqCancel').addEventListener('click', () => { $('requestOverlay').classList.remove('open'); });
+$('reqSend').addEventListener('click', async () => {
+  const amt = parseAmount($('reqAmount').value), err = $('reqError');
+  if(isNaN(amt) || amt <= 0){ err.textContent = 'Entre un montant supérieur à 0 (par ex. 5 ou 2,50).'; err.classList.add('show'); return; }
+  if(amt > data.amount){ err.textContent = `Le montant dépasse la cagnotte (${fmtEuro(data.amount)}).`; err.classList.add('show'); return; }
+  const payload = { amount: amt, date: todayStr(), status: 'pending' };
+  const note = $('reqNoteIn').value.trim();
+  if(note) payload.note = note;
+  try{
+    await set(reqRef, payload);
+    $('requestOverlay').classList.remove('open');
+    showToast('Demande envoyée aux parents.');
+  }catch(e){
+    err.textContent = "Impossible d'envoyer la demande pour l'instant. Réessaie plus tard.";
+    err.classList.add('show');
+  }
+});
+$('myReqBtn').addEventListener('click', async () => {
+  try{ await set(reqRef, null); }catch(e){ showToast("Impossible de supprimer la demande pour l'instant."); }
+});
+$('reqRefuse').addEventListener('click', async () => {
+  if(!isParent || !reqData || reqData.status !== 'pending') return;
+  try{ await set(reqRef, Object.assign({}, reqData, { status: 'refused' })); showToast('Demande refusée.'); }
+  catch(e){ showToast('Impossible de répondre pour l\'instant.'); }
+});
+$('reqAccept').addEventListener('click', () => {
+  if(!isParent || !reqData || reqData.status !== 'pending') return;
+  askPin('accept');
+});
+async function acceptRequest(){
+  pendingAction = null;
+  const r = reqData;
+  if(!isParent || !r || r.status !== 'pending') return;
+  const amt = round2(Number(r.amount));
+  if(!(amt > 0)){ showToast('Cette demande n\'est pas valide.'); return; }
+  if(amt > data.amount){ showToast(`Le montant dépasse la cagnotte (${fmtEuro(data.amount)}).`); return; }
+  const entry = { date: todayStr(), type: 'withdraw', delta: -amt, note: ('demande de Justine' + (r.note ? ' · ' + r.note : '')).slice(0, 60) };
+  data.history.unshift(entry);
+  if(data.history.length > 60) data.history = data.history.slice(0, 60);
+  data.amount = round2(data.amount - amt);
+  if(await saveData()){
+    try{ await set(reqRef, Object.assign({}, r, { status: 'accepted' })); }catch(e){}
+    showToast(`${fmtEuro(amt)} retirés. Justine verra la réponse.`);
+  }
+}
+
+// Son et vibration : un interrupteur, retenu sur l'appareil
+$('soundBtn').addEventListener('click', () => {
+  setSound(!soundOn());
+  if(soundOn()){ sfx('coin'); buzz(25); }
+});
+updateSoundBtn();
+
+// Icône d'écran d'accueil : le « service worker » ne met rien en cache, il rend juste l'appli installable
+try{
+}catch(e){}
 
 $('infoBtn').addEventListener('click', () => { $('infoOverlay').classList.add('open'); });
 $('infoClose').addEventListener('click', () => { $('infoOverlay').classList.remove('open'); });
